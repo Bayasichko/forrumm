@@ -15,7 +15,7 @@ def topic_list_view(request):
 	topics = Topic.objects.filter(is_archived=False)
 	filt = request.GET.get('filter', '')
 	if filt == 'popular':
-		topics = topics.order_by('-likes')
+		topics = topics.order_by('-likes').distinct()
 	if filt == 'newest':
 		topics = topics.order_by('-release_date')
 	if filt == 'reset':
