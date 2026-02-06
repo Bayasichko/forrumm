@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ topic.title }}</title>
+    <link rel="stylesheet" href="{% static 'css/topicdetail.css' %}">
+</head>
+<body>
+    <div class="header">
+        <a href="{% url 'topics' %}" class="home-link">На главный экран</a>
+        <div>{{ user.username }}</div>
+    </div>
+
+    <div class="content-wrapper">
+        {% if user == topic.author or user.is_superuser or user.is_staff or user.is_helper %}
+        <div class="control-panel">
+            <h3>Панель управления</h3>
+            <a href="{% url 'edit_topic' topic.id %}" class="control-link edit-link">Редактировать</a>
+            {% if user.is_superuser and not topic.is_archived %}
+                <a href="{% url 'archive_topic' topic.id %}" class="control-link archive-link">Архивировать</a>
+            {% endif %}
+            <a href="{% url 'delete_topic' topic.id %}" class="control-link del-link">Удалить</a>
+        </div>
+        {% endif %}
+
+        <div class="topic-container">
+            <div class="topic-header">
+
+                    {% if topic.is_archived %}
+                        <h3 >Этот топик архивирован</h3>
+                    {% endif %}
+                <div class="author">
+                    Автор: <strong><a href="{% url 'user_view' topic.author.id %}"> {{ topic.author }} </a></strong>
+                </div>
+                <h1>{{ topic.title }}</h1>
+            </div>
+
+            <div class="topic-content">
+                {{ topic.content|safe }}
+            </div>
+
+            <div class="topic-actions">
+                <form action="{% url 'like_topic' topic.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="like-button {% if topic.have_liked %}liked{% endif %}">
+                        <span class="like-count">{{ topic.count_likes }} Лайк</span>
+                    </button>
+                </form>
+
+                <div class="comments-count">
+                    Комментарии ({{ topic.comment_count }})
+                </div>
+            </div>
+
+            <div class="topic-dates">
+                <p>Дата создания: {{ topic.release_date|date:"d.m.Y H:i" }}</p>
+                {% if user.is_staff or user.is_superuser or user.is_helper %}
+                    <p>Дата последнего изменения: {{ topic.update_date|date:"d.m.Y H:i" }}</p>
+                {% endif %}
+            </div>
+
+            <div class="comments-section">
+                <h3>Комментарии</h3>
+                {% for comment in topic.comments.all %}
+                    <div class="comment">
+                        <strong>{{ comment.author }}</strong>
+                        <p>{{ comment.content }}</p>
+
+                        <div class="comment-actions">
+                            <form action="{% url 'comment_like' comment.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="like-button {% if comment.have_likedcomment %}liked{% endif %}">
+                                    <span class="like-count">{{ comment.count_likes_oncomment }}</span>
+                                </button>
+                            </form>
+
+                            {% if user == comment.author or user.is_superuser %}
+                                <div class="comment-edit-delete">
+                                    <a href="{% url 'edit_comment' comment.id %}" class="edit-link">Редактировать</a>
+                                    <a href="{% url 'delete_comment' comment.id %}" class="del-link">Удалить</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>Комментариев пока нет. Будьте первым!</p>
+                {% endfor %}
+            </div>
+
+            <div class="comment-form">
+                <h3>Добавить комментарий</h3>
+                <form action="{% url 'comment_topic' topic.id %}" method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Отправить комментарий</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% if not topic.is_archived %}
+    <div class="other-posts">
+        <h3>Другие посты</h3>
+        <ul>
+            {% for post in related_posts %}
+                {% if post.id != topic.id %}
+                    <li>
+                        <a href="{% url 'topic_detail' post.id %}">{{ post.title }}</a>.
+                        Автор: <a href="{% url 'user_view' post.author.id %}">{{ post.author }}</a>
+                    </li>
+                {% endif %}
+            {% empty %}
+                <li>Нет похожих постов.</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</body>
+</html>

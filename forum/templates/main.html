@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <title>Форум</title>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <div class="user-panel">
+                {% if messages %}
+                    <ul class="messages">
+                        {% for message in messages %}
+                            {% if 'auth' in message.tags %}
+                                <li class="message {{ message.tags }}">{{ message }}</li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <span class="username">Привет, <strong>{{ user.username }}</strong></span><br>
+                    {% if user.is_helper or user.is_staff or user.is_superuser %}
+                        Ваше положение на форуме:<strong>
+                            {% if user.is_staff and not user.is_superuser %}
+                                Администратор
+                            {% elif user.is_superuser %}
+                                Суперпользователь
+                            {% elif user.is_helper %}
+                                Модератор
+                            {% endif %}
+                        </strong>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="logout-btn">Выход</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Вход</a> / <a href="{% url 'register' %}">Регистрация</a>
+                {% endif %}
+            </div>
+            <div style="text-align: center;">
+                <a href="{% url 'topic_create' %}" class="start-discussion">Начать обсуждение ✍️</a>
+            </div>
+            <div class="filters">
+                <h3>Фильтры</h3>
+                <a href="?filter=popular">Популярные</a>
+                <a href="?filter=newest">Новые</a>
+                <a href="?filter=reset" class="reset-filter">Сбросить фильтр</a>
+            </div>
+        </div>
+        <div class="content">
+            <h2>Темы форума</h2>
+            {% for topic in topics %}
+                <div class="topic highlighted" onclick="window.location='{% url 'topic_detail' topic.id %}'">
+                    {% if user == topic.author %}
+                        <div class="your-topic">Ваше обсуждение</div>
+                    {% endif %}
+                    <div class="topic-header">
+                        <div class="topic-title">{{ topic.title }}</div>
+                        {% if topic.is_important %}
+                            <span class="topic-important">Важно</span>
+                        {% endif %}
+                    </div>
+                    <div class="topic-author">
+                        <a href="{% url 'user_view' topic.author.id %}" onclick="event.stopPropagation();">{{ topic.author }}</a>
+                    </div>
+                    <div class="topic-details">
+                        <div class="topic-stats">
+                            <span>📅 {{ topic.release_date }}</span>
+                            <span>🔄 {{ topic.update_date }}</span>
+                            <span>👍 {{ topic.count_likes }}</span>
+                            <span>💬 {{ topic.comment_count }}</span>
+                        </div>
+                    </div>
+                    {% if user == topic.author or user.is_superuser %}
+                        <a href="{% url 'edit_topic' topic.id %}" class="edit-link">Редактировать</a>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

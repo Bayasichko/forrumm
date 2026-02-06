@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О {{ user.username }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f4f4f9;
+        }
+        .container {
+            width: 80%;
+            max-width: 800px;
+            margin: 20px 0;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background: #f9f9f9;
+            margin: 10px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        li:hover {
+            background: #f1f1f1;
+        }
+        .topic-title {
+            font-weight: bold;
+            color: #007BFF;
+        }
+        .comment-info {
+            font-size: 0.9em;
+            color: #555;
+        }
+        p {
+            margin: 10px 0;
+        }
+        small {
+            display: block;
+            margin-top: 5px;
+            color: #777;
+        }
+        a {
+            text-decoration: none;
+        }
+
+        .btn-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        .btn-home:hover {
+            background: #0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'topics' %}" class="btn-home">На главную</a>
+
+    <div class="container">
+        <h1>Профиль {{ user.username }}</h1>
+        <p><strong>На форуме с:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
+    </div>
+
+    <div class="container">
+        <h2>Обсуждения, созданные {{ user.username }}:</h2>
+        <ul>
+            {% for topic in created_topics %}
+                <li>
+                    <a href="{% url 'topic_detail' topic.id %}">
+                        <span class="topic-title">{{ topic.title }}</span>
+                        <p>{{ topic.shorten_content }}</p>
+                        <small>Создан: {{ topic.release_date|date:"F j, Y H:i" }}</small>
+                    </a>
+                </li>
+            {% empty %}
+                <li>Нету ни одного обсуждения.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="container">
+        <h2>Обсуждения, прокомментированные {{ user.username }}:</h2>
+        <ul>
+            {% for comment in commented_topics %}
+                {% if comment.topic %}
+                    <li>
+                        <a href="{% url 'topic_detail' comment.topic.id %}">
+                            <span class="topic-title">{{ comment.topic.title }}</span>
+                            <p>{{ comment.topic.shorten_content }}</p>
+                            <div class="comment-info">
+                                <strong>Комментарий:</strong> {{ comment.content }}
+                                <br>
+                                <small>Прокомментирован: {{ comment.release_date|date:"F j, Y H:i" }}</small>
+                            </div>
+                        </a>
+                    </li>
+                {% else %}
+                    <li>Тема была удалена.</li>
+                {% endif %}
+            {% empty %}
+                <li>Нет комментариев.</li>
+            {% endfor %}
+
+        </ul>
+    </div>
+
+</body>
+</html>
